@@ -542,6 +542,112 @@ body::before{display:none}
 .viz-open main,.viz-open .nav,.viz-open .island,.viz-open .bg,.viz-open body::before{visibility:hidden}
 .viz .vg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(150deg,rgb(255 255 255 / .2),rgb(255 255 255 / .05) 55%,hsl(var(--h) 100% 70% / .1)),rgb(14 16 26 / .62)}
 .vc-bar i{width:100%;transform:scaleX(0);transform-origin:left;will-change:transform}
+
+/* ===== ПОЛНЫЙ РЕДИЗАЙН: тёмные карточки, таблетка-меню, мини-плеер с кольцом (по референсам). Логика не тронута ===== */
+:root{--bg:#050506;--card:#141416;--card2:#1d1d20;--line:rgb(255 255 255 / .07);--glass:#141416;--rim:0 0 0 0 transparent;--drop:0 0 0 0 transparent;--mut:hsl(var(--h) 6% 64%);--pillbg:#3b3b3e}
+html{background:#050506}
+.bg{background:#050506}
+.bg::before{content:"";position:absolute;inset:0 0 45% 0;background:radial-gradient(rgb(255 255 255 / .16) 1px,transparent 1.6px) 0 0/9px 9px;opacity:.4;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
+.aura-on .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(5 5 6 / .08) 0,rgb(5 5 6 / .62) 36%,#050506 72%);pointer-events:none}
+.nav,.island,.glass,.chip,.search,.add,.qa,#sheet-b,.toast,.te-b,.tool-panel,.player,.lens{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass::before,.row::before,.player::before,.player::after,.nav::before,.nav::after,.chip::before,.island::before{content:none!important}
+.glass,.card,.stat,.srow,.lbr,.pcard,.botcard,.idle,.qa,.chip{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.card,.stat,.srow,.lbr,.pcard,.botcard,.idle{border-radius:26px}
+.card{padding:18px}
+.card h3{font-size:19px;font-weight:800;margin-bottom:8px}
+#sheet-b,.tool-panel,.te-b{background:#1a1a1d!important;border-radius:28px}
+.toast{background:#fff!important;color:#000!important}
+h1{font-size:38px;font-weight:800;letter-spacing:-.025em;text-shadow:none}
+h1.sm{font-size:34px;margin-bottom:16px}
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em;text-transform:none;color:#fff;margin:28px 0 14px}
+.logo{color:#fff;font-size:15px}
+
+/* Списки и плитки */
+.row{background:none;box-shadow:none;border-radius:18px;padding:8px 6px;margin-bottom:2px}
+.row:active{background:rgb(255 255 255 / .07);transform:none}
+.row.cur{background:rgb(255 255 255 / .07);box-shadow:none}
+.cover{border-radius:14px;box-shadow:none}
+.meta b{font-size:17px;font-weight:600}
+.row.cur .meta b,.tile.cur b{color:var(--a)}
+.tile .cover{border-radius:24px}
+.tile.cur .cover{box-shadow:0 0 0 2px var(--a)}
+.tile b{font-size:17px;font-weight:700}
+.fav.on{color:var(--a)}
+.collage{border-radius:22px}
+
+/* Кнопки, поиск, фильтры */
+.search{background:var(--card);border-radius:999px;height:52px}
+.add{background:#fff;color:#000;border-radius:999px;box-shadow:none}
+.add small{opacity:.55}
+.qa{border-radius:22px}
+.qa svg{stroke:#fff}
+.lib-seg{gap:8px}
+.lib-seg button{flex:none;padding:9px 18px;border:0;border-radius:999px;background:var(--card);color:#fff;box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.lib-seg button.on{background:#fff;color:#000}
+.ghost{display:flex;align-items:center;justify-content:space-between;text-align:left;background:var(--card2);border:0;border-radius:18px;color:#fff;padding:16px 18px;font-weight:600}
+.ghost::after{content:"›";color:#8a8a90;font-size:24px;line-height:1}
+.ghost.danger::after{color:#ff8fb1}
+.tchip,.pset,.modes button,.timer-grid button{background:var(--card2);box-shadow:none;border-radius:999px}
+.seg button{border-radius:999px;background:var(--card2)}
+.seg button.on,.pset.on,.modes button.on,.tchip.on{background:#fff;color:#000;box-shadow:none}
+.tool-btn{background:var(--card2);box-shadow:none;border-radius:18px;color:#fff}
+.tool-btn.on{background:#fff;color:#000}
+.tool-btn.on svg{stroke:#000}
+
+/* Большой плеер */
+.player{background:var(--card)!important;border-radius:30px;box-shadow:inset 0 0 0 1px var(--line);padding:18px}
+.np-bg,.halo,.player .mini-eq{display:none}
+.art .cover{border-radius:26px;box-shadow:0 18px 40px rgb(0 0 0 / .5)}
+.big{background:#fff;color:#000;box-shadow:none}
+.opt.on{background:none;color:var(--a)}
+.sk::-webkit-slider-runnable-track{height:5px;background:linear-gradient(90deg,#fff var(--p,0%),rgb(255 255 255 / .22) var(--p,0%))}
+.sk::-webkit-slider-thumb{box-shadow:none}
+
+/* Профиль в статистике */
+.pf-top{display:flex;align-items:center;gap:16px}
+.pf-ava{position:relative;width:80px;height:80px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px hsl(var(--h) 70% 58%)}
+.pf-ava .fb{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:800;background:linear-gradient(135deg,hsl(calc(var(--h) + var(--o,0)) 80% 50%),hsl(calc(var(--h) + var(--o,0) + 50) 70% 22%))}
+.pf-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-n b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.pf-n span{color:var(--mut);font-size:15px}
+.pf-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;text-align:center}
+.pf-st b{display:block;font-size:28px;font-weight:800}
+.pf-st span{font-size:12px;color:var(--mut)}
+
+/* Мини-плеер: плашка с кольцом прогресса, Play и «дальше» */
+.island,.island.peek,.island.open{width:auto;border-radius:34px;background:var(--pillbg);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08),0 10px 30px rgb(0 0 0 / .5);text-shadow:none;overflow:hidden;grid-template-rows:auto}
+.island::after,.isl-more{display:none}
+.isl-row{min-height:72px;padding:8px 14px 8px 8px;gap:12px}
+.isl-ring{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#fff var(--ip,0%),rgb(255 255 255 / .22) 0)}
+.isl-ring .isl-cover{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 3px var(--pillbg)}
+.isl-t b{font-size:18px;font-weight:700}
+.isl-t span{display:block;font-size:15px;color:#c8c8cd}
+.isl-row .ib{width:46px;height:46px;color:#fff}
+.isl-row .ib svg{width:28px;height:28px}
+.island:not([hidden]){animation:islIn3 .3s ease}
+@keyframes islIn3{from{opacity:0;transform:translateY(14px)}}
+
+/* Нижнее меню: таблетка, активная вкладка — белая */
+@media (max-width:699px){
+.nav{left:14px;right:14px;bottom:calc(var(--sb) + 12px);width:auto;height:68px;border-radius:34px;padding:6px;background:var(--pillbg);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08),0 10px 30px rgb(0 0 0 / .5)}
+}
+@media (max-width:899px){
+.pill{top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:28px;background:#fff;box-shadow:none}
+.nav button span{display:none!important}
+.nav button{color:#a6a6ab;border-radius:28px}
+.nav button.on{color:#0b0b0d}
+.nav svg{width:25px;height:25px}
+.island,.island.peek,.island.open{left:14px;right:14px;top:auto;bottom:calc(var(--sb) + 92px);transform:none}
+main{padding-bottom:calc(var(--sb) + 200px)}
+body.has-i main{padding-top:calc(var(--st) + 14px)}
+}
+@media (min-width:900px){
+.nav{background:var(--card);border-radius:28px;box-shadow:inset 0 0 0 1px var(--line)}
+.pill{background:#fff;box-shadow:none}
+.nav button.on{color:#0b0b0d}
+.island,.island.peek,.island.open{left:calc(var(--side) + 40px);right:40px;top:auto;bottom:24px;transform:none;max-width:760px}
+body.has-i main{padding-top:32px;padding-bottom:140px}
+}
 </style>
 </head>
 <body>
@@ -617,6 +723,7 @@ body::before{display:none}
 
   <section id="v-stats" class="view">
     <h1 class="sm">Статистика</h1>
+    <div id="st-prof" class="card"></div>
     <div id="st-ach" class="glass card"></div>
     <button class="add" data-act="wrap" style="margin:0 0 14px"><div>Мои итоги<small>Красивые карточки с твоей статистикой</small></div></button>
     <div id="st-sum" class="sgrid"></div>
@@ -656,9 +763,10 @@ body::before{display:none}
 
 <div id="island" class="island" hidden>
   <div class="isl-row">
-    <div id="i-cover" class="cover isl-cover"></div>
+    <div class="isl-ring"><div id="i-cover" class="cover isl-cover"></div></div>
     <div class="isl-t"><b id="i-title"></b><span id="i-sub"></span></div>
-    <div class="mini-eq"><i></i><i></i><i></i><i></i></div>
+    <button id="i-toggle2" class="ib" data-act="toggle" aria-label="Играть / пауза"></button>
+    <button class="ib" data-act="next" data-i="next" aria-label="Следующий"></button>
   </div>
   <div class="isl-more"><div class="isl-in">
     <div class="isl-seek"><span id="i-cur">0:00</span><input id="i-seek" class="sk" type="range" min="0" max="1000" value="0" aria-label="Перемотка"><span id="i-dur">0:00</span></div>
@@ -1130,8 +1238,8 @@ function updateIsland() {
   if (!cur) return;
   el.classList.toggle('playing', !audio.paused);
   const u = coverUrl(cur), c = $('#i-cover'); c.classList.toggle('img', !!u); c.style.setProperty('--o', hue(cur)); c.style.backgroundImage = u ? `url(${u})` : '';
-  $('#i-title').textContent = cur.title; const i = queue.indexOf(cur.id) + 1; $('#i-sub').textContent = i ? `Сейчас играет · ${i} из ${queue.length}` : 'Сейчас играет';
-  $('#i-toggle').innerHTML = audio.paused ? IC.play : IC.pause;
+  const ti = cur.title.indexOf(' - '), ar = artistOf(cur); $('#i-title').textContent = ti > 0 ? cur.title.slice(ti + 3).trim() : cur.title; $('#i-sub').textContent = ar === 'Без исполнителя' ? 'sayr0xx player' : ar;
+  $('#i-toggle').innerHTML = $('#i-toggle2').innerHTML = audio.paused ? IC.play : IC.pause;
 }
 function lensIsland() { // линза-преломление островка: считаем по готовому размеру (после анимации)
   const el = $('#island'); if (!lgOK || el.hidden || !document.documentElement.classList.contains('lgfx')) return;
@@ -1231,7 +1339,7 @@ document.addEventListener('click', async e => {
   if (e.target.id === 'form-sheet') formDone(false);
   if (!e.target.closest('#island') && $('#island').classList.contains('open')) islandOpen(false); // нажали мимо — свернуть
   if (e.target.closest('#island')) { // нажатие на островок: раскрыть / свернуть; нажатие на кнопку — продлить показ
-    if (!e.target.closest('[data-act],input')) { islandOpen(!$('#island').classList.contains('open')); return; }
+    if (!e.target.closest('[data-act],input')) { show('music'); return; } // нажатие на плашку — к большому плееру
     islandOpen(true);
   }
   const tb = e.target.closest('[data-tab]'); if (tb) { haptic(); return show(tb.dataset.tab); }
@@ -2436,7 +2544,12 @@ function achCheck() {
   fresh.forEach(a => { ach.got[a[0]] = Date.now(); }); achSave(); haptic();
   toast(fresh.length > 1 ? `🏆 Новых достижений: ${fresh.length}` : `🏆 ${fresh[0][2]}`); if (tab === 'stats') renderAch();
 }
+function renderProfile() { // профиль наверху статистики
+  const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, name = u.first_name || 'Слушатель', g = rec(GID);
+  $('#st-prof').innerHTML = `<div class="pf-top"><div class="pf-ava"><div class="fb" style="--o:${hue({ title: name })}">${esc([...name][0] || '?').toUpperCase()}</div>${u.photo_url ? `<img alt="" referrerpolicy="no-referrer" src="${esc(u.photo_url)}">` : ''}</div><div class="pf-n"><b>${esc(name)}</b><span>${u.username ? '@' + esc(u.username) : 'sayr0xx player'}</span></div></div><div class="pf-st"><div><b>${Math.floor(g.sec / 3600)}</b><span>часов</span></div><div><b>${g.plays}</b><span>прослушиваний</span></div><div><b>${streak()}</b><span>дней подряд</span></div></div>`;
+}
 function renderAch() {
+  renderProfile();
   const h = hrs(); let li = 0; LV.forEach((l, i) => { if (h >= l[1]) li = i; }); const nx = LV[li + 1], pr = nx ? Math.min(100, (h - LV[li][1]) / (nx[1] - LV[li][1]) * 100) : 100, st = streak();
   $('#st-ach').innerHTML = `<div class="lvl"><div><span style="color:var(--mut);font-size:12px">Твой уровень</span><br><b>${LV[li][0]}</b></div><em>🔥 ${st} ${st === 1 ? 'день' : st < 5 && st > 0 ? 'дня' : 'дней'} подряд</em></div><div class="lvbar"><i style="width:${pr}%"></i></div><p class="note" style="margin-top:6px">${nx ? `До «${nx[0]}»: ещё ${Math.max(1, Math.ceil(nx[1] - h))} ч` : 'Максимальный уровень!'}</p><div class="ach">${ACH.map(a => `<div class="ab${ach.got[a[0]] ? '' : ' lock'}"><i>${a[1]}</i>${a[2]}</div>`).join('')}</div>`;
 }
