@@ -119,8 +119,32 @@ module.exports = async (req, res) => {
     if (a === 'analytics') {
       const days = [...Array(14).keys()].map(i => day(13 - i)), r = await safe([...days.map(d => ['GET', 'cc:req:' + d]), ...days.map(d => ['GET', 'cc:err:' + d]), ['ZCARD', 'sx:lb'], ['ZREVRANGE', 'sx:lb', 0, 999, 'WITHSCORES'], ['SCARD', 'live:users']]);
       const flat = r[29] || [], ids = flat.filter((_, i) => i % 2 === 0), sec = flat.filter((_, i) => i % 2).map(Number), names = ids.length ? (await safe([['HMGET', 'sx:names', ...ids.slice(0, 5)]]))[0] || [] : [];
+      let a24 = 0, a7 = 0, pop = [];
+      if (ids.length) { const q = await safe([['HMGET', 'sx:seen', ...ids.slice(0, 100)], ['HMGET', 'sx:tracks', ...ids.slice(0, 100)]]), sn = q[0] || [], fv = q[1] || [], tally = {};
+        sn.forEach(x => { const d = Date.now() - Number(x || 0); if (x && d < 864e5) a24++; if (x && d < 7 * 864e5) a7++; }); fv.forEach(x => { if (x) tally[x] = (tally[x] || 0) + 1; }); pop = Object.entries(tally).sort((x, y) => y[1] - x[1]).slice(0, 5).map(x => ({ track: x[0], n: x[1] })); }
       const tokenInfo = token ? await tg(token, 'getWebhookInfo') : null;
-      return done(true, 'аналитика', { days: days.map((d, i) => ({ d, req: Number(r[i]) || 0, err: Number(r[14 + i]) || 0 })), players: Number(r[28]) || 0, live: Number(r[30]) || 0, totalSec: sec.reduce((x, y) => x + y, 0), top: ids.slice(0, 5).map((id, i) => ({ name: names[i] || 'user', sec: sec[i] })), pending: tokenInfo && tokenInfo.ok ? tokenInfo.result.pending_update_count : 0, db: !!(DB && TK) });
+      return done(true, 'аналитика', { days: days.map((d, i) => ({ d, req: Number(r[i]) || 0, err: Number(r[14 + i]) || 0 })), players: Number(r[28]) || 0, live: Number(r[30]) || 0, totalSec: sec.reduce((x, y) => x + y, 0), top: ids.slice(0, 5).map((id, i) => ({ name: names[i] || 'user', sec: sec[i] })), pending: tokenInfo && tokenInfo.ok ? tokenInfo.result.pending_update_count : 0, active24: a24, active7: a7, popular: pop, db: !!(DB && TK) });
+    }
+    if (a === 'live') { // кто что слушает прямо сейчас (только те, кто сам включил показ)
+      await safe([['SET', 'cc:fast', '1', 'EX', '20']]); const r = await safe([['SMEMBERS', 'live:users']]), ids = r[0] || []; if (!ids.length) return out(200, { items: [], now: Date.now() });
+      const vals = (await safe([['MGET', ...ids.map(i => 'live:' + i)]]))[0] || [], items = [];
+      ids.forEach((id, k) => { if (!vals[k]) return; try { const o = JSON.parse(vals[k]); items.push({ id: o.id, name: o.name, track: o.title || o.track || '', pl: !!o.pl, pos: o.pos || 0, dur: o.dur || 0, vl: o.vl == null ? null : o.vl, rm: !!o.rm, t: o.t || 0, me: String(o.id) === OWNER }); } catch (e) {} });
+      return out(200, { items, now: Date.now() });
+    }
+    if (a === 'people') {
+      const r = await safe([['ZREVRANGE', 'sx:lb', 0, 99, 'WITHSCORES']]), flat = r[0] || [], ids = flat.filter((_, i) => i % 2 === 0); if (!ids.length) return out(200, { items: [] });
+      const q = await safe([['HMGET', 'sx:names', ...ids], ['HMGET', 'sx:tracks', ...ids], ['HMGET', 'sx:seen', ...ids], ['MGET', ...ids.map(i => 'live:' + i)]]), nm = q[0] || [], fv = q[1] || [], sn = q[2] || [], lv = q[3] || [];
+      return out(200, { items: ids.map((id, i) => { let l = null; try { l = lv[i] ? JSON.parse(lv[i]) : null; } catch (e) {} return { name: nm[i] || 'user', sec: Number(flat[i * 2 + 1]), fav: fv[i] || '', seen: Number(sn[i]) || 0, live: l ? (l.title || l.track || '') : null, pl: !!(l && l.pl) }; }), now: Date.now() });
+    }
+    if (a === 'remote') { // команды плееру — только тем, кто сам включил «Удалённое управление»
+      const to = String(b.to || ''), cmd = String(b.cmd || ''), ok = ['play', 'pause', 'toggle', 'next', 'prev', 'seek', 'vol', 'shuffle', 'repeat', 'smartmix', 'wave', 'playfav', 'playtitle', 'say'];
+      if (!/^\d+$/.test(to) || !ok.includes(cmd)) return done(false, 'неверная команда', { error: 'bad', message: 'Неверная команда' });
+      let arg = String(b.arg == null ? '' : b.arg).slice(0, 80);
+      if (cmd === 'seek') { arg = Math.max(0, Math.min(36000, Number(arg) || 0)); } else if (cmd === 'vol') { arg = Math.max(0, Math.min(100, Number(arg) || 0)); } else if (cmd === 'repeat' && !['off', 'all', 'one'].includes(arg)) arg = 'all'; else if (cmd === 'wave' && !['up', 'calm', 'run', 'sleep'].includes(arg)) arg = 'up';
+      const r = await safe([['GET', 'live:' + to]]); let rec = null; try { rec = r[0] ? JSON.parse(r[0]) : null; } catch (e) {}
+      if (!rec) return done(false, 'пользователь не в сети: ' + to.slice(-4), { error: 'offline', message: 'Пользователь сейчас не в сети' });
+      if (!rec.rm) return done(false, 'нет разрешения: ' + (rec.name || ''), { error: 'denied', message: 'Этот пользователь не разрешил удалённое управление' });
+      await safe([['RPUSH', 'cmd:' + to, JSON.stringify({ cmd, arg, t: Date.now() })], ['LTRIM', 'cmd:' + to, '-20', '-1'], ['EXPIRE', 'cmd:' + to, '120']]); return done(true, `${cmd}${arg !== '' ? ' ' + arg : ''} → ${rec.name || to.slice(-4)}`, { ok: 1 });
     }
     if (a === 'logs') { const r = await safe([['LRANGE', 'cc:logs', 0, 119]]); return out(200, { items: (r[0] || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) }); }
     if (a === 'clearlogs') { await safe([['DEL', 'cc:logs']]); return done(true, 'логи очищены', { ok: 1 }); }
