@@ -29,8 +29,13 @@ module.exports = async (req, res) => {
   const id = String(u.id), name = String(u.first_name || u.username || 'Аноним').slice(0, 30);
   try {
     if (b.action === 'set') {
-      await redis([['SET', 'live:' + id, JSON.stringify({ id, name, track: String(b.track || '').slice(0, 80) }), 'EX', '150'], ['SADD', 'live:users', id]]);
-      return res.json({ ok: 1 });
+      const n = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0)), rm = b.rm ? 1 : 0;
+      const rec = { id, name, track: String(b.track || '').slice(0, 80), title: String(b.title || '').slice(0, 80), pos: n(b.pos, 0, 1e5), dur: n(b.dur, 0, 1e5), pl: b.pl ? 1 : 0, vl: n(b.vl, 0, 100), rm, t: Date.now() };
+      const cmds = [['SET', 'live:' + id, JSON.stringify(rec), 'EX', '150'], ['SADD', 'live:users', id], ['GET', 'cc:fast']];
+      cmds.push(rm ? ['LPOP', 'cmd:' + id, '10'] : ['DEL', 'cmd:' + id]); // команды владельца получает только тот, кто сам разрешил управление
+      const r = await redis(cmds); let list = [];
+      if (rm && Array.isArray(r[3])) list = r[3].map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+      return res.json({ ok: 1, fast: !!r[2], cmds: list });
     }
     if (b.action === 'off') { await redis([['DEL', 'live:' + id], ['SREM', 'live:users', id]]); return res.json({ ok: 1 }); }
     if (b.action === 'list') {
