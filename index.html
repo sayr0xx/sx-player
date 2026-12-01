@@ -648,6 +648,87 @@ body.has-i main{padding-top:calc(var(--st) + 14px)}
 .island,.island.peek,.island.open{left:calc(var(--side) + 40px);right:40px;top:auto;bottom:24px;transform:none;max-width:760px}
 body.has-i main{padding-top:32px;padding-bottom:140px}
 }
+
+/* ===== sayr0xx Control Center: premium dark, neon purple, liquid glass ===== */
+.cc-open main,.cc-open .nav,.cc-open .island,.cc-open .bg,.cc-open body::before{visibility:hidden}
+.ccov{display:flex;flex-direction:column;background:#06030d;color:#fff;overflow:hidden}
+.ccov::before{content:"";position:absolute;inset:-10% -20% auto -20%;height:62%;background:radial-gradient(50% 60% at 28% 18%,rgb(168 85 247 / .34),transparent 70%),radial-gradient(40% 50% at 82% 8%,rgb(99 102 241 / .24),transparent 70%);pointer-events:none}
+.cc-top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--st) + 12px) 16px 10px;z-index:2}
+.cc-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.cc-brand b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-brand span{font-size:12px;color:#b9a6d8}
+.cc-logo{width:40px;height:40px;flex:none;border-radius:13px;background:linear-gradient(135deg,#c084fc,#7c3aed 60%,#4c1d95);box-shadow:0 0 22px rgb(168 85 247 / .65),inset 0 1.5px 0 rgb(255 255 255 / .55)}
+.cc-acts{display:flex;gap:6px}
+.cc-ib{background:rgb(255 255 255 / .08);color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+.ccov.busy #cc-sub::after{content:" · обновляю…"}
+.cc-main,.cc-lock{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column}
+.cc-lock{align-items:center;justify-content:center;padding:20px}
+.cc-tabs{display:flex;gap:8px;padding:6px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.cc-tabs::-webkit-scrollbar{display:none}
+.cc-tabs button{flex:none;border:0;border-radius:999px;padding:10px 18px;font:700 14px inherit;color:#c9b8e6;background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .09)}
+.cc-tabs button.on{color:#fff;background:linear-gradient(135deg,#a855f7,#7c3aed);box-shadow:0 6px 22px rgb(124 58 237 / .55),inset 0 1px 0 rgb(255 255 255 / .35)}
+.cc-body{flex:1;min-height:0;overflow:auto;padding:4px 16px calc(var(--sb) + 28px)}
+.cc-card{position:relative;border-radius:26px;padding:18px;margin-bottom:12px;background:linear-gradient(145deg,rgb(168 85 247 / .16),rgb(255 255 255 / .03) 55%),rgb(16 11 28 / .82);box-shadow:inset 0 0 0 1px rgb(192 132 252 / .22),inset 1.5px 2px 3px -1px rgb(255 255 255 / .3),0 14px 40px rgb(88 28 135 / .28);animation:ccIn .5s both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes ccIn{from{opacity:0;transform:translateY(12px)}}
+.cc-lockc{width:min(100%,380px);text-align:center;display:flex;flex-direction:column;gap:10px}
+.cc-lockic{font-style:normal;font-size:40px}
+.cc-lockc b{font-size:20px}
+.cc-lockc p{font-size:14px;color:#b9a6d8}
+.cc-errt{color:#fca5a5!important;min-height:18px}
+.cc-in,.cc-ta{width:100%;border:0;border-radius:14px;padding:13px 14px;color:#fff;font:inherit;background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1);outline:none;transition:box-shadow .2s}
+.cc-in:focus,.cc-ta:focus{box-shadow:inset 0 0 0 1.5px #a855f7,0 0 18px rgb(168 85 247 / .4)}
+.cc-ta{min-height:96px;resize:vertical;line-height:1.5}
+.cc-btn{border:0;border-radius:16px;padding:13px 16px;font:700 14px inherit;color:#fff;background:linear-gradient(135deg,#a855f7,#7c3aed);box-shadow:0 8px 24px rgb(124 58 237 / .45),inset 0 1px 0 rgb(255 255 255 / .35)}
+.cc-btn.g{background:rgb(255 255 255 / .08);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
+.cc-btn.r{background:rgb(239 68 68 / .16);color:#fca5a5;box-shadow:inset 0 0 0 1px rgb(239 68 68 / .3)}
+.cc-btn:active{transform:scale(.97)}
+.cc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cc-row .cc-btn{flex:1 1 auto}
+.cc-hero{display:flex;align-items:center;gap:16px}
+.cc-ava{position:relative;width:88px;height:88px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:800;background:linear-gradient(135deg,#a855f7,#4c1d95);box-shadow:0 0 0 3px rgb(192 132 252 / .6),0 0 34px rgb(168 85 247 / .55)}
+.cc-ava img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cc-dot{position:absolute;right:2px;bottom:2px;width:18px;height:18px;border-radius:50%;border:3px solid #120a20}
+.cc-dot.on{background:#34d399}
+.cc-dot.on::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #34d399;animation:ccPulse 2s ease-out infinite}
+.cc-dot.off{background:#f87171}
+@keyframes ccPulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.1);opacity:0}}
+.cc-hn{min-width:0}
+.cc-hn b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-hn span{display:block;color:#c9b8e6;font-size:15px;margin-bottom:8px}
+.cc-pill{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.08em;padding:5px 12px;border-radius:999px}
+.cc-pill.on{color:#34d399;background:rgb(52 211 153 / .14);box-shadow:inset 0 0 0 1px rgb(52 211 153 / .35)}
+.cc-pill.off{color:#f87171;background:rgb(248 113 113 / .14);box-shadow:inset 0 0 0 1px rgb(248 113 113 / .35)}
+.cc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cc-kv,.cc-stat{border-radius:20px;padding:14px;background:rgb(255 255 255 / .05);box-shadow:inset 0 0 0 1px rgb(192 132 252 / .16);animation:ccIn .5s both;animation-delay:calc(var(--i,0) * 50ms);min-width:0}
+.cc-kv span,.cc-stat span{display:block;font-size:12px;color:#b9a6d8;margin-bottom:4px}
+.cc-kv b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.cc-stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 22px rgb(168 85 247 / .7)}
+.cc-h{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c4a8f0;margin:6px 4px 10px}
+.cc-cmd{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid rgb(255 255 255 / .06)}
+.cc-cmd:first-of-type{border-top:0}
+.cc-cmd b{color:#d8b4fe;font-family:ui-monospace,monospace;font-size:14px}
+.cc-cmd span{color:#d6d0e4;font-size:14px}
+.cc-lab{display:block;font-size:12px;color:#b9a6d8;margin:12px 0 6px}
+.cc-note{font-size:12px;color:#9d8cc0;margin-top:10px;line-height:1.45}
+.cc-bars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:10px}
+.cc-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.cc-bar i{display:block;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#d8b4fe,#7c3aed);box-shadow:0 0 14px rgb(168 85 247 / .5);height:calc(var(--vn) * 100%);min-height:3px;transform-origin:bottom;animation:ccGrow .8s cubic-bezier(.2,.9,.3,1) both}
+.cc-bar i.e{background:linear-gradient(180deg,#fca5a5,#dc2626);box-shadow:0 0 12px rgb(239 68 68 / .45)}
+.cc-bar small{font-size:9px;color:#9d8cc0;text-align:center}
+@keyframes ccGrow{from{transform:scaleY(0)}}
+.cc-filter{display:flex;gap:8px;margin-bottom:12px}
+.cc-filter button{border:0;border-radius:999px;padding:8px 16px;font:700 13px inherit;color:#c9b8e6;background:rgb(255 255 255 / .06)}
+.cc-filter button.on{color:#fff;background:linear-gradient(135deg,#a855f7,#7c3aed)}
+.cc-log{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:12px 14px;border-radius:18px;margin-bottom:8px;background:rgb(255 255 255 / .05);box-shadow:inset 3px 0 0 #34d399;animation:ccIn .4s both}
+.cc-log.err{box-shadow:inset 3px 0 0 #f87171}
+.cc-log b{font-size:14px}
+.cc-log em{font-style:normal;font-size:11px;font-weight:800;color:#34d399}
+.cc-log.err em{color:#f87171}
+.cc-log small{grid-column:1/-1;color:#9d8cc0;font-size:12px;overflow-wrap:anywhere}
+.cc-skel{height:120px;border-radius:26px;margin-bottom:12px;background:linear-gradient(100deg,rgb(255 255 255 / .04) 30%,rgb(168 85 247 / .16) 50%,rgb(255 255 255 / .04) 70%) 0 0/200% 100%;animation:ccSk 1.4s linear infinite}
+@keyframes ccSk{to{background-position:-200% 0}}
+.cc-entry p{color:var(--mut);font-size:13px;margin-bottom:10px}
+@media (min-width:900px){.cc-body,.cc-tabs,.cc-top{width:min(920px,100%);margin:0 auto}.cc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -739,6 +820,7 @@ body.has-i main{padding-top:32px;padding-bottom:140px}
 
   <section id="v-set" class="view">
     <h1 class="sm">Настройки</h1>
+    <div id="cc-entry" class="glass card cc-entry" hidden><h3>sayr0xx Control Center</h3><p>Панель управления Telegram-ботом: статус, команды, аналитика и логи. Доступ только у владельца.</p><button class="ghost" data-act="ccopen">Открыть Control Center</button></div>
     <div class="glass card"><h3>Тема</h3><p>Выбери готовую тему или создай свою: градиент или своя картинка с редактором. «Авто-радуга» плавно меняет цвет каждые 5 минут.</p>
       <div id="th-chips" class="tchips"></div>
       <button id="b-thedit" class="ghost" data-act="thedit" hidden>Редактировать выбранную тему</button>
@@ -883,6 +965,18 @@ body.has-i main{padding-top:32px;padding-bottom:140px}
   <div class="viz-modes" id="viz-modes"></div>
   <div class="viz-card vg"><div class="vc-t"><b id="viz-t"></b><span id="viz-a"></span></div><div class="vc-bar"><i id="viz-prog"></i></div>
     <div class="vc-ctl"><button class="ib" data-act="prev" data-i="prev" aria-label="Предыдущий"></button><button id="viz-toggle" class="ib big" data-act="toggle" aria-label="Играть / пауза"></button><button class="ib" data-act="next" data-i="next" aria-label="Следующий"></button></div></div>
+</div>
+<div id="cc-ov" class="ov ccov" hidden>
+  <div class="cc-top"><div class="cc-brand"><i class="cc-logo"></i><div><b>sayr0xx Control Center</b><span id="cc-sub">Панель управления ботом</span></div></div><div class="cc-acts"><button class="ib cc-ib" data-act="ccrefresh" data-i="sync" aria-label="Обновить"></button><button class="ib cc-ib" data-act="ccclose" data-i="close" aria-label="Закрыть"></button></div></div>
+  <div id="cc-lock" class="cc-lock" hidden>
+    <div class="cc-card cc-lockc"><i class="cc-lockic">🔒</i><b>Доступ только для владельца</b><p id="cc-lockmsg">Введи пароль, чтобы продолжить.</p>
+      <input id="cc-pw" class="cc-in" type="password" autocomplete="off" placeholder="Пароль"><p id="cc-err" class="cc-errt"></p>
+      <button class="cc-btn" data-act="cclogin">Войти</button></div>
+  </div>
+  <div id="cc-main" class="cc-main" hidden>
+    <div class="cc-tabs"><button data-act="cctab" data-v="overview" class="on">Overview</button><button data-act="cctab" data-v="settings">Bot Settings</button><button data-act="cctab" data-v="analytics">Analytics</button><button data-act="cctab" data-v="logs">Logs</button></div>
+    <div id="cc-body" class="cc-body"></div>
+  </div>
 </div>
 <div id="sheet" class="sheet"><div id="sheet-b" class="glass"></div></div>
 <div id="toast" class="toast glass"></div>
@@ -1396,6 +1490,7 @@ document.addEventListener('click', async e => {
   else if (a === 'timerset') sleepSet(Number(el.dataset.v));
   else if (a === 'timercancel') sleepCancel();
   else if (a === 'lyricssave') saveLyrics();
+  else if (a.startsWith('cc')) ccAct(a, el);
   else if (a === 'wavemix') waveMix(el.dataset.v)
   else if (a === 'waverun') { if (wavBusy) wavStop = true; else waveRun(); }
   else if (a === 'cutplay') cutPlay();
@@ -2125,7 +2220,7 @@ void main(){
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function frame(ms) {
-    AURA.raf = 0; if (!AURA.show || document.hidden || AURA.dead || document.documentElement.classList.contains('viz-open')) return;
+    AURA.raf = 0; if (!AURA.show || document.hidden || AURA.dead || document.documentElement.classList.contains('viz-open') || document.documentElement.classList.contains('cc-open')) return;
     AURA.raf = requestAnimationFrame(frame);
     if (ms - AURA.last < (still() ? 1000 : 33)) return; // ~30 кадров/с, в лёгком режиме — раз в секунду
     draw(ms);
@@ -2583,6 +2678,112 @@ function renderLive() {
 audio.addEventListener('pause', () => liveBeat(true));
 setInterval(() => { if (document.hidden) return; liveBeat(); liveReacts(); if (tab === 'stats') liveLoad(); }, 30000);
 
+/* ---------- sayr0xx Control Center ---------- */
+const CC_OWNER = '8656203380'; // нужен только чтобы показать кнопку входа; доступ всегда проверяет сервер
+const CC = { s: '', tab: 'overview', st: null, cmds: null, an: null, logs: null, lf: 'all', ok: false, busy: false };
+try { CC.s = sessionStorage.getItem('cc-s') || ''; } catch (e) {} // подписанная сессия по паролю; токен бота в браузер не попадает никогда
+function ccEntry() { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; $('#cc-entry').hidden = !(!(tg && tg.initData) || (u && String(u.id) === CC_OWNER)); }
+async function ccCall(action, body) {
+  let r; try { r = await fetch('/api/cc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, initData: tg ? tg.initData : '', session: CC.s, ...body }) }); } catch (e) { throw new Error('нет связи с сервером'); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && action !== 'login') { CC.ok = false; ccLock(); }
+  if (!r.ok) { const e = new Error(r.status === 404 ? 'сервер не подключён (нужен файл api/cc.js)' : j.message || j.error || 'ошибка ' + r.status); e.code = j.error; throw e; }
+  return j;
+}
+function ccOpen() { $('#cc-ov').hidden = false; document.documentElement.classList.add('cc-open'); ccBoot(); }
+function ccClose() { $('#cc-ov').hidden = true; document.documentElement.classList.remove('cc-open'); if (AURA.go) AURA.go(); }
+function ccLock(msg) { $('#cc-lock').hidden = false; $('#cc-main').hidden = true; $('#cc-lockmsg').textContent = msg || 'Введи пароль, чтобы продолжить.'; $('#cc-sub').textContent = 'Вход'; }
+async function ccBoot() {
+  $('#cc-err').textContent = '';
+  try {
+    const w = await ccCall('whoami', {});
+    if (w.tgOwner || w.sessionOk) { CC.ok = true; $('#cc-lock').hidden = true; $('#cc-main').hidden = false; $('#cc-sub').textContent = w.tgOwner ? 'Владелец · Telegram' : 'Владелец · пароль'; ccRender(); ccLoad(); }
+    else ccLock(w.passwordEnabled ? '' : 'Вход по паролю выключен (на сервере не задан CC_PASSWORD), а этот Telegram-аккаунт не владелец.');
+  } catch (e) { ccLock('Не удалось открыть: ' + e.message); }
+}
+async function ccLogin() {
+  const el = $('#cc-pw'), pw = el.value; el.value = ''; if (!pw) return; $('#cc-err').textContent = '';
+  try { const r = await ccCall('login', { password: pw }); CC.s = r.session; try { sessionStorage.setItem('cc-s', CC.s); } catch (e) {} haptic(); ccBoot(); } catch (e) { $('#cc-err').textContent = e.message; }
+}
+async function ccLoad() {
+  if (CC.busy || !CC.ok) return; CC.busy = true; $('#cc-ov').classList.add('busy');
+  try {
+    if (CC.tab === 'overview') { const [s, c, a] = await Promise.all([ccCall('status', {}), ccCall('commands', {}).catch(() => ({ commands: null })), ccCall('analytics', {}).catch(() => null)]); CC.st = s; CC.cmds = c.commands; CC.an = a; }
+    else if (CC.tab === 'settings') { const [s, c] = await Promise.all([ccCall('status', {}), ccCall('commands', {}).catch(() => ({ commands: null }))]); CC.st = s; CC.cmds = c.commands; }
+    else if (CC.tab === 'analytics') CC.an = await ccCall('analytics', {});
+    else if (CC.tab === 'logs') CC.logs = (await ccCall('logs', {})).items;
+  } catch (e) { if (e.code !== 'auth') toast('Control Center: ' + e.message); if (CC.tab === 'overview' && e.code === 'no_token') CC.st = { online: false, bot: null, message: e.message }; }
+  CC.busy = false; $('#cc-ov').classList.remove('busy'); ccRender();
+}
+const ccAva = x => typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x) ? x : '';
+const ccKV = (l, v, i) => `<div class="cc-kv" style="--i:${i}"><span>${l}</span><b>${v}</b></div>`;
+const ccNum = (l, n, i) => `<div class="cc-stat" style="--i:${i}"><span>${l}</span><b class="cc-num" data-n="${n == null ? '' : n}">${n == null ? '—' : 0}</b></div>`;
+const ccTime = t => t ? new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+function ccOverview() {
+  const s = CC.st; if (!s) return '<div class="cc-skel"></div><div class="cc-skel"></div>';
+  const b = s.bot || {}, on = !!s.online, a = CC.an, today = a ? (a.days[a.days.length - 1].req) : null, av = ccAva(s.avatar);
+  let h = `<div class="cc-card cc-hero"><div class="cc-ava">${av ? `<img alt="" src="${av}">` : esc([...(b.first_name || '?')][0] || '?').toUpperCase()}<i class="cc-dot ${on ? 'on' : 'off'}"></i></div><div class="cc-hn"><b>${esc(b.first_name || 'Бот не подключён')}</b><span>${b.username ? '@' + esc(b.username) : esc(s.message || '')}</span><em class="cc-pill ${on ? 'on' : 'off'}">${on ? 'ONLINE' : 'OFFLINE'}</em></div></div>`;
+  h += `<div class="cc-grid">${ccKV('ID бота', b.id || '—', 0)}${ccKV('Пинг Telegram', s.latency ? s.latency + ' мс' : '—', 1)}${ccKV('Источник токена', s.source === 'panel' ? 'подключён в панели' : s.source === 'env' ? 'переменная окружения' : '—', 2)}${ccKV('Webhook', s.webhook ? (s.webhook.host ? esc(s.webhook.host) : 'не задан (polling)') : '—', 3)}${ccKV('В очереди обновлений', s.webhook ? s.webhook.pending : '—', 4)}${ccKV('Группы', b.can_join_groups ? 'можно добавлять' : 'нельзя', 5)}${ccKV('Inline-режим', b.supports_inline_queries ? 'включён' : 'выключен', 6)}${ccKV('Проверено', ccTime(s.checkedAt), 7)}</div>`;
+  h += `<div class="cc-grid">${ccNum('Игроков в топе', a ? a.players : null, 0)}${ccNum('Слушают сейчас', a ? a.live : null, 1)}${ccNum('Часов прослушано', a ? Math.floor(a.totalSec / 3600) : null, 2)}${ccNum('Запросов панели сегодня', today, 3)}</div>`;
+  h += `<div class="cc-card" style="--i:4"><div class="cc-h" style="margin-top:0">Доступные команды</div>${CC.cmds && CC.cmds.length ? CC.cmds.map(c => `<div class="cc-cmd"><b>/${esc(c.command)}</b><span>${esc(c.description)}</span></div>`).join('') : '<p class="cc-note">Команды не заданы. Их можно добавить во вкладке Bot Settings.</p>'}</div>`;
+  h += `<div class="cc-row"><button class="cc-btn" data-act="ccrefresh">Обновить информацию</button><button class="cc-btn g" data-act="cctest">Тестовое сообщение мне</button></div>`;
+  return h;
+}
+function ccSettings() {
+  const s = CC.st || {}, b = s.bot || {};
+  return `<div class="cc-card"><div class="cc-h" style="margin-top:0">Профиль бота</div><label class="cc-lab">Имя</label><input id="cc-name" class="cc-in" maxlength="64" value="${esc(b.first_name || '')}"><label class="cc-lab">Короткое описание (до 120)</label><input id="cc-short" class="cc-in" maxlength="120" value="${esc(s.short || '')}"><label class="cc-lab">Описание (до 512)</label><textarea id="cc-desc" class="cc-ta" maxlength="512">${esc(s.description || '')}</textarea><div class="cc-row"><button class="cc-btn" data-act="ccsaveinfo">Сохранить</button></div></div>
+  <div class="cc-card" style="--i:1"><div class="cc-h" style="margin-top:0">Команды</div><textarea id="cc-cmds" class="cc-ta" placeholder="start - Запустить бота&#10;help - Помощь">${esc((CC.cmds || []).map(c => c.command + ' - ' + c.description).join('\n'))}</textarea><p class="cc-note">По одной команде в строке: <b>команда - описание</b>. Латиница, цифры и _.</p><div class="cc-row"><button class="cc-btn" data-act="cccmdsave">Сохранить команды</button><button class="cc-btn r" data-act="cccmddel">Удалить все</button></div></div>
+  <div class="cc-card" style="--i:2"><div class="cc-h" style="margin-top:0">Webhook</div><p class="cc-note" style="margin:0">${s.webhook && s.webhook.host ? 'Адрес: <b>' + esc(s.webhook.host) + '</b> · в очереди: ' + s.webhook.pending + (s.webhook.err ? '<br>Последняя ошибка: ' + esc(s.webhook.err) : '') : 'Webhook не задан — бот работает через polling.'}</p>${s.webhook && s.webhook.host ? '<div class="cc-row"><button class="cc-btn r" data-act="ccwhdel">Удалить webhook</button></div>' : ''}</div>
+  <div class="cc-card" style="--i:3"><div class="cc-h" style="margin-top:0">Подключить другого бота</div><input id="cc-tok" class="cc-in" type="password" autocomplete="off" placeholder="Bot Token от @BotFather"><p class="cc-note">Токен отправляется только на сервер по HTTPS, проверяется через getMe и хранится там в зашифрованном виде (AES-256). В браузере и в localStorage он не сохраняется. Основной токен задаётся переменной окружения в Vercel.</p><div class="cc-row"><button class="cc-btn" data-act="ccconnect">Подключить</button>${s.source === 'panel' ? '<button class="cc-btn g" data-act="ccdisc">Вернуться к основному боту</button>' : ''}</div></div>
+  <div class="cc-row"><button class="cc-btn g" data-act="cclogout">Выйти из панели</button></div>`;
+}
+function ccAnalytics() {
+  const a = CC.an; if (!a) return '<div class="cc-skel"></div><div class="cc-skel"></div>';
+  const mx = Math.max(1, ...a.days.map(d => d.req)), top = a.top || [];
+  return `<div class="cc-grid">${ccNum('Игроков в топе', a.players, 0)}${ccNum('Слушают сейчас', a.live, 1)}${ccNum('Часов всего', Math.floor(a.totalSec / 3600), 2)}${ccNum('Ожидают обновления', a.pending, 3)}</div>
+  <div class="cc-card"><div class="cc-h" style="margin-top:0">Запросы к панели · 14 дней</div><div class="cc-bars">${a.days.map((d, i) => `<div class="cc-bar" title="${d.d}: ${d.req}"><i class="${d.err && d.err >= d.req ? 'e' : ''}" style="--vn:${(d.req / mx).toFixed(3)};animation-delay:${i * 35}ms"></i><small>${d.d.slice(8)}</small></div>`).join('')}</div><p class="cc-note">Ошибок за период: ${a.days.reduce((x, d) => x + d.err, 0)} из ${a.days.reduce((x, d) => x + d.req, 0)} запросов.${a.db ? '' : ' База не подключена — статистика не копится.'}</p></div>
+  <div class="cc-card" style="--i:1"><div class="cc-h" style="margin-top:0">Топ слушателей</div>${top.length ? top.map((u, i) => `<div class="cc-cmd"><b>${i + 1}</b><span>${esc(u.name)} · ${dur(u.sec)}</span></div>`).join('') : '<p class="cc-note">Пока никого.</p>'}</div>`;
+}
+function ccLogs() {
+  const L = CC.logs; if (!L) return '<div class="cc-skel"></div>';
+  const f = CC.lf === 'err' ? L.filter(x => !x.ok) : L;
+  return `<div class="cc-filter"><button data-act="cclf" data-v="all" class="${CC.lf === 'all' ? 'on' : ''}">Все · ${L.length}</button><button data-act="cclf" data-v="err" class="${CC.lf === 'err' ? 'on' : ''}">Ошибки · ${L.filter(x => !x.ok).length}</button></div>` +
+    (f.length ? f.map((l, i) => `<div class="cc-log${l.ok ? '' : ' err'}" style="animation-delay:${Math.min(i, 12) * 30}ms"><b>${esc(l.a)}</b><em>${l.ok ? 'OK' : 'ERROR'}</em><span style="color:#9d8cc0;font-size:12px">${l.ms || 0} мс</span><small>${ccTime(l.t)} · ${l.v === 'telegram' ? 'Telegram' : 'пароль'}${l.m ? ' · ' + esc(l.m) : ''}</small></div>`).join('') : '<p class="cc-note">Записей нет.</p>') +
+    '<div class="cc-row"><button class="cc-btn g" data-act="ccrefresh">Обновить</button><button class="cc-btn r" data-act="cclogclear">Очистить логи</button></div>';
+}
+function ccRender() {
+  $$('#cc-ov .cc-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === CC.tab));
+  if (!CC.ok) return; const body = $('#cc-body'), keep = body.scrollTop;
+  body.innerHTML = { overview: ccOverview, settings: ccSettings, analytics: ccAnalytics, logs: ccLogs }[CC.tab](); body.scrollTop = keep;
+  $$('#cc-body .cc-num[data-n]').forEach(el => { const n = Number(el.dataset.n); if (el.dataset.n === '' || !isFinite(n)) return; const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); });
+}
+async function ccDo(action, body, okMsg, reload) {
+  try { await ccCall(action, body); if (okMsg) toast(okMsg); haptic(); } catch (e) { toast('Ошибка: ' + e.message); }
+  if (reload) { CC.busy = false; ccLoad(); }
+}
+async function ccAct(a, el) {
+  if (a === 'ccopen') return ccOpen();
+  if (a === 'ccclose') return ccClose();
+  if (a === 'cclogin') return ccLogin();
+  if (a === 'cctab') { CC.tab = el.dataset.v; ccRender(); return ccLoad(); }
+  if (a === 'ccrefresh') { CC.busy = false; return ccLoad(); }
+  if (a === 'cclf') { CC.lf = el.dataset.v; return ccRender(); }
+  if (a === 'cctest') return ccDo('testmsg', {}, 'Тестовое сообщение отправлено в Telegram', true);
+  if (a === 'ccsaveinfo') return ccDo('setinfo', { name: $('#cc-name').value, short: $('#cc-short').value, description: $('#cc-desc').value }, 'Профиль бота обновлён', true);
+  if (a === 'cccmdsave') {
+    const list = [], bad = []; $('#cc-cmds').value.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => { const m = x.match(/^\/?([a-z0-9_]{1,32})\s*[-—:]\s*(.+)$/i); if (m) list.push({ command: m[1].toLowerCase(), description: m[2].trim() }); else bad.push(x); });
+    if (bad.length) return toast('Не понял строку: ' + bad[0].slice(0, 30)); return ccDo('setcommands', { commands: list }, 'Команды сохранены', true);
+  }
+  if (a === 'cccmddel') { if (await ask('Удалить все команды бота?')) ccDo('setcommands', { commands: [] }, 'Команды удалены', true); return; }
+  if (a === 'ccwhdel') { if (await ask('Удалить webhook бота?')) ccDo('deletewebhook', {}, 'Webhook удалён', true); return; }
+  if (a === 'ccconnect') { const el2 = $('#cc-tok'), t = el2.value.trim(); el2.value = ''; if (!t) return toast('Вставь токен'); return ccDo('connect', { token: t }, 'Бот подключён', true); }
+  if (a === 'ccdisc') { if (await ask('Вернуться к основному боту?')) ccDo('disconnect', {}, 'Основной бот снова активен', true); return; }
+  if (a === 'cclogclear') { if (await ask('Очистить все логи?')) ccDo('clearlogs', {}, 'Логи очищены', true); return; }
+  if (a === 'cclogout') { CC.s = ''; try { sessionStorage.removeItem('cc-s'); } catch (e) {} CC.ok = false; ccClose(); toast('Вы вышли из Control Center'); }
+}
+$('#cc-pw').addEventListener('keydown', e => { if (e.key === 'Enter') ccLogin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cc-ov').hidden) ccClose(); });
+
 /* ---------- Хранилище ---------- */
 async function persistInfo() {
   if (!navigator.storage) { $('#st-usage').textContent = 'Storage API не поддерживается.'; return; }
@@ -2605,7 +2806,7 @@ async function persistInfo() {
     playlists = await tx('playlists', 'readonly', s => s.getAll());
   } catch (e) { toast('IndexedDB недоступна: библиотека не сохранится'); }
   updateOpts(); applyVol(); updateThemeUI(); themeRefresh(); applyLens();
-  render(true); persistInfo(); backfillCovers(); renderBot(); botSync(); hideSplash(); lbPing();
+  render(true); persistInfo(); backfillCovers(); renderBot(); botSync(); hideSplash(); lbPing(); ccEntry();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(persistInfo);
 })();
 </script>
