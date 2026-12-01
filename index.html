@@ -729,6 +729,23 @@ body.has-i main{padding-top:32px;padding-bottom:140px}
 @keyframes ccSk{to{background-position:-200% 0}}
 .cc-entry p{color:var(--mut);font-size:13px;margin-bottom:10px}
 @media (min-width:900px){.cc-body,.cc-tabs,.cc-top{width:min(920px,100%);margin:0 auto}.cc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.cc-lvh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-lvh b{font-size:19px;font-weight:800}
+.cc-lvt{margin:8px 0 12px;color:#eadcff;font-size:15px;overflow-wrap:anywhere}
+.cc-prog{height:6px;border-radius:3px;background:rgb(255 255 255 / .14);overflow:hidden}
+.cc-prog i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#c084fc,#a855f7);box-shadow:0 0 12px rgb(168 85 247 / .8);transition:transform 1s linear}
+.cc-lvtime{display:flex;justify-content:space-between;font-size:12px;color:#b9a6d8;margin-top:5px;font-variant-numeric:tabular-nums}
+.cc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cc-ctl button{border:0;border-radius:14px;padding:10px 12px;font:700 13px inherit;color:#fff;background:rgb(255 255 255 / .08);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
+.cc-ctl button.main{background:linear-gradient(135deg,#a855f7,#7c3aed);box-shadow:0 6px 18px rgb(124 58 237 / .5)}
+.cc-ctl button:active{transform:scale(.94)}
+.cc-pt{display:flex;gap:8px;margin-top:12px}
+.cc-pt .cc-in{flex:1;min-width:0}
+.cc-pp{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.cc-pp>i{font-style:normal;font-weight:800;font-size:20px;color:#d8b4fe;width:28px;text-align:center}
+.cc-pp b{display:block;font-size:17px}
+.cc-pp span,.cc-pp small{display:block;font-size:13px;color:#b9a6d8;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -812,6 +829,7 @@ body.has-i main{padding-top:32px;padding-bottom:140px}
     <div id="st-cur"></div>
     <h2>Топ треков</h2><div id="st-top"></div>
     <h2>Сейчас слушают</h2><div id="st-live"></div><button id="lv-toggle" class="ghost" data-act="livetoggle" hidden></button>
+    <button id="rm-toggle" class="ghost" data-act="remtoggle" hidden></button><p id="rm-note" class="note"></p>
     <h2>Топ слушателей</h2>
     <div id="lb"></div><p id="lb-me" class="lbme"></p>
     <button id="lb-toggle" class="ghost" data-act="lbtoggle"></button>
@@ -974,7 +992,7 @@ body.has-i main{padding-top:32px;padding-bottom:140px}
       <button class="cc-btn" data-act="cclogin">Войти</button></div>
   </div>
   <div id="cc-main" class="cc-main" hidden>
-    <div class="cc-tabs"><button data-act="cctab" data-v="overview" class="on">Overview</button><button data-act="cctab" data-v="settings">Bot Settings</button><button data-act="cctab" data-v="analytics">Analytics</button><button data-act="cctab" data-v="logs">Logs</button></div>
+    <div class="cc-tabs"><button data-act="cctab" data-v="overview" class="on">Overview</button><button data-act="cctab" data-v="live">Live</button><button data-act="cctab" data-v="people">People</button><button data-act="cctab" data-v="settings">Bot Settings</button><button data-act="cctab" data-v="analytics">Analytics</button><button data-act="cctab" data-v="logs">Logs</button></div>
     <div id="cc-body" class="cc-body"></div>
   </div>
 </div>
@@ -1490,6 +1508,7 @@ document.addEventListener('click', async e => {
   else if (a === 'timerset') sleepSet(Number(el.dataset.v));
   else if (a === 'timercancel') sleepCancel();
   else if (a === 'lyricssave') saveLyrics();
+  else if (a === 'remtoggle') remToggle();
   else if (a.startsWith('cc')) ccAct(a, el);
   else if (a === 'wavemix') waveMix(el.dataset.v)
   else if (a === 'waverun') { if (wavBusy) wavStop = true; else waveRun(); }
@@ -2658,17 +2677,45 @@ async function liveCall(body) {
   if (!r.ok) throw new Error(r.status === 404 ? 'сервер не подключён (нужен файл api/live.js)' : r.status === 401 ? 'не прошла проверка Telegram' : r.status === 500 ? 'на сервере не заданы переменные' : 'ошибка ' + r.status);
   return r.json();
 }
+let liveFast = false;
+const remoteOn = () => { try { return localStorage.getItem('sx-remote') === '1' && liveOn(); } catch (e) { return false; } };
 async function liveBeat(force) {
   if (!(tg && tg.initData) || !liveOn()) return; const tr = cur && !audio.paused ? cur.title : '';
-  if (!force && tr === liveSent && Date.now() - liveT < 60000) return; liveSent = tr; liveT = Date.now();
-  try { await liveCall({ action: 'set', track: tr }); liveErr = ''; } catch (e) { liveErr = e.message; }
+  if (!force && tr === liveSent && Date.now() - liveT < (liveFast ? 2400 : 30000)) return; liveSent = tr; liveT = Date.now();
+  try { const r = await liveCall({ action: 'set', track: tr, title: cur ? cur.title : '', pos: Math.floor(audio.currentTime || 0), dur: Math.floor(audio.duration || 0), pl: !audio.paused, vl: Math.round((muted ? 0 : vol) * 100), rm: remoteOn() }); liveErr = ''; liveFast = !!r.fast; (r.cmds || []).forEach(remoteApply); } catch (e) { liveErr = e.message; }
+}
+function remoteApply(c) { // команда владельца: выполняется только если ты сам включил удалённое управление, и всегда с уведомлением
+  if (!remoteOn() || !c) return; const v = c.arg; let msg = '';
+  switch (c.cmd) {
+    case 'play': audio.play().catch(() => {}); msg = 'включил воспроизведение'; break;
+    case 'pause': audio.pause(); msg = 'поставил на паузу'; break;
+    case 'toggle': audio.paused ? audio.play().catch(() => {}) : audio.pause(); msg = 'переключил паузу'; break;
+    case 'next': step(1); msg = 'включил следующий трек'; break;
+    case 'prev': step(-1); msg = 'вернул предыдущий трек'; break;
+    case 'seek': if (cur && isFinite(+v)) audio.currentTime = Math.max(0, +v); msg = 'перемотал трек'; break;
+    case 'vol': vol = Math.min(1, Math.max(0, (+v || 0) / 100)); muted = false; applyVol(); saveOpts(); updateOpts(); msg = 'изменил громкость'; break;
+    case 'shuffle': shuf = !shuf; hist = []; played.clear(); if (cur) played.add(cur.id); saveOpts(); updateOpts(); msg = 'переключил случайный порядок'; break;
+    case 'repeat': rep = ['off', 'all', 'one'].includes(v) ? v : 'all'; saveOpts(); updateOpts(); msg = 'изменил повтор'; break;
+    case 'smartmix': smartMix(); msg = 'включил умный микс'; break;
+    case 'wave': waveMix(v); msg = 'включил «Мою волну»'; break;
+    case 'playfav': { const f = tracks.filter(t => t.fav).map(t => t.id); if (f.length) play(f[0], f); msg = 'включил твоё любимое'; break; }
+    case 'playtitle': { const q = String(v || '').toLowerCase().trim(), t = q && tracks.find(x => x.title.toLowerCase().includes(q)); if (t) { play(t.id, tracks.map(x => x.id)); msg = 'включил «' + t.title.slice(0, 30) + '»'; } else msg = 'искал трек «' + String(v).slice(0, 20) + '», но не нашёл'; break; }
+    case 'say': toast('💬 Владелец: ' + String(v || '').slice(0, 80)); return;
+    default: return;
+  }
+  haptic(); toast('🎛 Владелец ' + msg); setTimeout(() => liveBeat(true), 600);
+}
+async function remToggle() {
+  if (remoteOn()) { try { localStorage.setItem('sx-remote', '0'); } catch (e) {} liveBeat(true); renderLive(); return toast('Удалённое управление выключено'); }
+  if (!await ask('Разрешить владельцу приложения управлять твоим плеером (пауза, следующий трек, громкость, перемотка)? Каждое действие покажет уведомление. Выключить можно в любой момент.')) return;
+  try { localStorage.setItem('sx-remote', '1'); localStorage.setItem('sx-live', '1'); } catch (e) {} await liveBeat(true); await liveLoad(); renderLive(); toast('Удалённое управление включено');
 }
 async function liveLoad() { if (!(tg && tg.initData)) return renderLive(); try { liveList = (await liveCall({ action: 'list' })).items; liveErr = ''; } catch (e) { liveErr = e.message; } renderLive(); }
 async function liveReacts() { if (!(tg && tg.initData) || !liveOn()) return; try { const r = await liveCall({ action: 'reacts' }); if (r.items.length) { haptic(); toast(r.items.slice(0, 3).map(x => x.emoji + ' ' + x.name).join(', ') + ' — реакция на твой трек'); } } catch (e) {} }
-async function liveToggle() { if (liveOn()) { try { localStorage.setItem('sx-live', '0'); } catch (e) {} try { await liveCall({ action: 'off' }); } catch (e) {} liveList = []; } else { try { localStorage.setItem('sx-live', '1'); } catch (e) {} await liveBeat(true); await liveLoad(); } renderLive(); }
+async function liveToggle() { if (liveOn()) { try { localStorage.setItem('sx-live', '0'); localStorage.setItem('sx-remote', '0'); } catch (e) {} try { await liveCall({ action: 'off' }); } catch (e) {} liveList = []; } else { try { localStorage.setItem('sx-live', '1'); } catch (e) {} await liveBeat(true); await liveLoad(); } renderLive(); }
 async function liveReact(to, e) { try { await liveCall({ action: 'react', to, emoji: e, track: cur ? cur.title : '' }); haptic(); toast(e + ' отправлено'); } catch (er) { toast('Не получилось: ' + er.message); } }
 function renderLive() {
-  const el = $('#st-live'), on = liveOn(), ok = tg && tg.initData; $('#lv-toggle').hidden = !ok; $('#lv-toggle').textContent = on ? 'Не показывать, что я слушаю' : 'Показывать, что я слушаю';
+  const el = $('#st-live'), on = liveOn(), ok = tg && tg.initData; $('#lv-toggle').hidden = !ok; $('#lv-toggle').textContent = on ? 'Не показывать, что я слушаю' : 'Показывать, что я слушаю'; $('#rm-toggle').hidden = !ok || !on; $('#rm-toggle').textContent = 'Удалённое управление владельцем: ' + (remoteOn() ? 'вкл' : 'выкл'); $('#rm-note').textContent = ok && on ? 'Включённый показ видят другие участники (трек) и владелец приложения (трек, момент и громкость). Удалённое управление выключено, пока ты сам его не включишь.' : '';
   if (!ok) return el.innerHTML = '<p class="empty">Работает только внутри Telegram.</p>';
   if (liveErr) return el.innerHTML = `<p class="empty">Недоступно: ${esc(liveErr)}.</p>`;
   const others = liveList.filter(u => !u.me).length;
@@ -2676,7 +2723,9 @@ function renderLive() {
     + (on && !others ? '<p class="note">Других людей пока не видно: они появятся здесь, когда сами нажмут «Показывать, что я слушаю» и откроют приложение. Реакции 🔥 ❤️ 👏 ставятся на чужие треки — на своей строке кнопок нет.</p>' : '');
 }
 audio.addEventListener('pause', () => liveBeat(true));
-setInterval(() => { if (document.hidden) return; liveBeat(); liveReacts(); if (tab === 'stats') liveLoad(); }, 30000);
+setInterval(() => { if (!document.hidden) liveBeat(); }, 2500);
+setInterval(() => { if (document.hidden) return; liveReacts(); if (tab === 'stats') liveLoad(); }, 30000);
+audio.addEventListener('play', () => liveBeat(true));
 
 /* ---------- sayr0xx Control Center ---------- */
 const CC_OWNER = '8656203380'; // нужен только чтобы показать кнопку входа; доступ всегда проверяет сервер
@@ -2691,13 +2740,14 @@ async function ccCall(action, body) {
   return j;
 }
 function ccOpen() { $('#cc-ov').hidden = false; document.documentElement.classList.add('cc-open'); ccBoot(); }
-function ccClose() { $('#cc-ov').hidden = true; document.documentElement.classList.remove('cc-open'); if (AURA.go) AURA.go(); }
+function ccClose() { ccPoll();
+  $('#cc-ov').hidden = true; document.documentElement.classList.remove('cc-open'); if (AURA.go) AURA.go(); }
 function ccLock(msg) { $('#cc-lock').hidden = false; $('#cc-main').hidden = true; $('#cc-lockmsg').textContent = msg || 'Введи пароль, чтобы продолжить.'; $('#cc-sub').textContent = 'Вход'; }
 async function ccBoot() {
   $('#cc-err').textContent = '';
   try {
     const w = await ccCall('whoami', {});
-    if (w.tgOwner || w.sessionOk) { CC.ok = true; $('#cc-lock').hidden = true; $('#cc-main').hidden = false; $('#cc-sub').textContent = w.tgOwner ? 'Владелец · Telegram' : 'Владелец · пароль'; ccRender(); ccLoad(); }
+    if (w.tgOwner || w.sessionOk) { CC.ok = true; $('#cc-lock').hidden = true; $('#cc-main').hidden = false; $('#cc-sub').textContent = w.tgOwner ? 'Владелец · Telegram' : 'Владелец · пароль'; ccRender(); ccLoad(); ccPoll(); }
     else ccLock(w.passwordEnabled ? '' : 'Вход по паролю выключен (на сервере не задан CC_PASSWORD), а этот Telegram-аккаунт не владелец.');
   } catch (e) { ccLock('Не удалось открыть: ' + e.message); }
 }
@@ -2711,6 +2761,8 @@ async function ccLoad() {
     if (CC.tab === 'overview') { const [s, c, a] = await Promise.all([ccCall('status', {}), ccCall('commands', {}).catch(() => ({ commands: null })), ccCall('analytics', {}).catch(() => null)]); CC.st = s; CC.cmds = c.commands; CC.an = a; }
     else if (CC.tab === 'settings') { const [s, c] = await Promise.all([ccCall('status', {}), ccCall('commands', {}).catch(() => ({ commands: null }))]); CC.st = s; CC.cmds = c.commands; }
     else if (CC.tab === 'analytics') CC.an = await ccCall('analytics', {});
+    else if (CC.tab === 'live') { CC.live = await ccCall('live', {}); CC.skew = Date.now() - CC.live.now; }
+    else if (CC.tab === 'people') CC.ppl = (await ccCall('people', {})).items;
     else if (CC.tab === 'logs') CC.logs = (await ccCall('logs', {})).items;
   } catch (e) { if (e.code !== 'auth') toast('Control Center: ' + e.message); if (CC.tab === 'overview' && e.code === 'no_token') CC.st = { online: false, bot: null, message: e.message }; }
   CC.busy = false; $('#cc-ov').classList.remove('busy'); ccRender();
@@ -2742,7 +2794,9 @@ function ccAnalytics() {
   const mx = Math.max(1, ...a.days.map(d => d.req)), top = a.top || [];
   return `<div class="cc-grid">${ccNum('Игроков в топе', a.players, 0)}${ccNum('Слушают сейчас', a.live, 1)}${ccNum('Часов всего', Math.floor(a.totalSec / 3600), 2)}${ccNum('Ожидают обновления', a.pending, 3)}</div>
   <div class="cc-card"><div class="cc-h" style="margin-top:0">Запросы к панели · 14 дней</div><div class="cc-bars">${a.days.map((d, i) => `<div class="cc-bar" title="${d.d}: ${d.req}"><i class="${d.err && d.err >= d.req ? 'e' : ''}" style="--vn:${(d.req / mx).toFixed(3)};animation-delay:${i * 35}ms"></i><small>${d.d.slice(8)}</small></div>`).join('')}</div><p class="cc-note">Ошибок за период: ${a.days.reduce((x, d) => x + d.err, 0)} из ${a.days.reduce((x, d) => x + d.req, 0)} запросов.${a.db ? '' : ' База не подключена — статистика не копится.'}</p></div>
-  <div class="cc-card" style="--i:1"><div class="cc-h" style="margin-top:0">Топ слушателей</div>${top.length ? top.map((u, i) => `<div class="cc-cmd"><b>${i + 1}</b><span>${esc(u.name)} · ${dur(u.sec)}</span></div>`).join('') : '<p class="cc-note">Пока никого.</p>'}</div>`;
+  <div class="cc-grid">${ccNum('Активны за 24 часа', a.active24, 0)}${ccNum('Активны за 7 дней', a.active7, 1)}${ccNum('Часов на игрока', a.players ? Math.round(a.totalSec / 3600 / a.players * 10) / 10 : 0, 2)}${ccNum('Ожидают обновления', a.pending, 3)}</div>
+  <div class="cc-card" style="--i:1"><div class="cc-h" style="margin-top:0">Популярные треки</div>${(a.popular || []).length ? a.popular.map((p, i) => `<div class="cc-cmd"><b>${i + 1}</b><span>${esc(p.track)} · ${p.n}</span></div>`).join('') : '<p class="cc-note">Пока нет данных.</p>'}</div>
+  <div class="cc-card" style="--i:2"><div class="cc-h" style="margin-top:0">Топ слушателей</div>${top.length ? top.map((u, i) => `<div class="cc-cmd"><b>${i + 1}</b><span>${esc(u.name)} · ${dur(u.sec)}</span></div>`).join('') : '<p class="cc-note">Пока никого.</p>'}</div>`;
 }
 function ccLogs() {
   const L = CC.logs; if (!L) return '<div class="cc-skel"></div>';
@@ -2751,10 +2805,37 @@ function ccLogs() {
     (f.length ? f.map((l, i) => `<div class="cc-log${l.ok ? '' : ' err'}" style="animation-delay:${Math.min(i, 12) * 30}ms"><b>${esc(l.a)}</b><em>${l.ok ? 'OK' : 'ERROR'}</em><span style="color:#9d8cc0;font-size:12px">${l.ms || 0} мс</span><small>${ccTime(l.t)} · ${l.v === 'telegram' ? 'Telegram' : 'пароль'}${l.m ? ' · ' + esc(l.m) : ''}</small></div>`).join('') : '<p class="cc-note">Записей нет.</p>') +
     '<div class="cc-row"><button class="cc-btn g" data-act="ccrefresh">Обновить</button><button class="cc-btn r" data-act="cclogclear">Очистить логи</button></div>';
 }
+let ccLT = 0;
+function ccPoll() { clearInterval(ccLT); ccLT = 0; if ($('#cc-ov').hidden || !CC.ok || CC.tab !== 'live') return; ccLT = setInterval(() => { if (!document.hidden && !$('#cc-ov').hidden) ccLoad(); }, 3000); }
+const ccEst = c => Math.max(0, Math.min(c.dur || 1e9, c.pos + (c.pl ? (Date.now() - (CC.skew || 0) - c.t) / 1000 : 0)));
+setInterval(() => { if ($('#cc-ov').hidden || CC.tab !== 'live' || !CC.live) return; $$('#cc-body .cc-lv').forEach(el => { const c = CC.live.items.find(x => String(x.id) === el.dataset.id); if (!c) return; const e = ccEst(c); el.querySelector('.cc-prog i').style.transform = `scaleX(${c.dur ? Math.min(1, e / c.dur).toFixed(3) : 0})`; el.querySelector('.cc-pos').textContent = fmt(e); }); }, 1000);
+function ccLive() {
+  const L = CC.live; if (!L) return '<div class="cc-skel"></div><div class="cc-skel"></div>';
+  const btn = (id, c, t, main) => `<button class="${main ? 'main' : ''}" data-act="ccrem" data-to="${id}" data-c="${c}">${t}</button>`;
+  return `<p class="cc-note" style="margin:0 4px 12px">Видны только те, кто сам включил «Показывать, что я слушаю». Управлять можно только теми, кто дополнительно разрешил удалённое управление.</p>` + (L.items.length ? L.items.map((c, i) => { const e = ccEst(c);
+    return `<div class="cc-card cc-lv" style="--i:${i}" data-id="${c.id}"><div class="cc-lvh"><b>${esc(c.name)}${c.me ? ' (ты)' : ''}</b><em class="cc-pill ${c.pl ? 'on' : 'off'}">${c.pl ? '▶ ИГРАЕТ' : '⏸ ПАУЗА'}</em></div>
+      <div class="cc-lvt">${c.track ? '♪ ' + esc(c.track) : 'трек не выбран'}</div><div class="cc-prog"><i style="transform:scaleX(${c.dur ? Math.min(1, e / c.dur).toFixed(3) : 0})"></i></div><div class="cc-lvtime"><span class="cc-pos">${fmt(e)}</span><span>${c.vl == null ? '' : '🔊 ' + c.vl + '% · '}${fmt(c.dur)}</span></div>
+      ${c.rm ? `<div class="cc-ctl">${btn(c.id, 'prev', '⏮')}${btn(c.id, 'toggle', c.pl ? '⏸ Пауза' : '▶ Играть', 1)}${btn(c.id, 'next', '⏭')}${btn(c.id, 'seekb', '−10 с')}${btn(c.id, 'seekf', '+10 с')}${btn(c.id, 'volm', '🔉 −')}${btn(c.id, 'volp', '🔊 +')}${btn(c.id, 'shuffle', '🔀')}${btn(c.id, 'smartmix', '🎲 Микс')}${btn(c.id, 'playfav', '❤️ Любимое')}${btn(c.id, 'say', '💬')}</div>
+      <div class="cc-pt"><input class="cc-in" data-to="${c.id}" maxlength="80" placeholder="Включить трек из его библиотеки по названию"><button class="cc-btn" data-act="ccplay" data-to="${c.id}">▶</button></div>` : '<p class="cc-note">Управление не разрешено — только просмотр.</p>'}</div>`; }).join('') : '<p class="cc-note" style="text-align:center">Сейчас никто не слушает. Включи у себя в плеере «Показывать, что я слушаю» и «Удалённое управление» — и ты появишься здесь.</p>');
+}
+function ccPeople() {
+  const P = CC.ppl; if (!P) return '<div class="cc-skel"></div>';
+  return P.length ? P.map((u, i) => { const ago = u.seen ? Math.max(0, Math.floor((Date.now() - u.seen) / 60000)) : null, seen = ago == null ? '—' : ago < 3 ? 'онлайн' : ago < 60 ? ago + ' мин назад' : ago < 1440 ? Math.floor(ago / 60) + ' ч назад' : Math.floor(ago / 1440) + ' дн. назад';
+    return `<div class="cc-card cc-pp" style="--i:${Math.min(i, 10)}"><i>${i + 1}</i><div><b>${esc(u.name)}</b><span>${dur(u.sec)} · был: ${seen}</span><small>${u.live != null ? '▶ сейчас: ' + esc(u.live || 'пауза') : u.fav ? '♪ любимый: ' + esc(u.fav) : ''}</small></div></div>`; }).join('') : '<p class="cc-note">В топе пока никого.</p>';
+}
+async function ccSend(to, cmd, arg) { try { await ccCall('remote', { to, cmd, arg }); haptic(); toast('Команда отправлена'); setTimeout(() => { CC.busy = false; ccLoad(); }, 1500); } catch (e) { toast('Не вышло: ' + e.message); } }
+async function ccRemote(el) {
+  const id = el.dataset.to, c = CC.live && CC.live.items.find(x => String(x.id) === id); if (!c) return; let cmd = el.dataset.c, arg = '';
+  if (cmd === 'seekb' || cmd === 'seekf') { arg = Math.max(0, Math.floor(ccEst(c)) + (cmd === 'seekf' ? 10 : -10)); cmd = 'seek'; }
+  else if (cmd === 'volm' || cmd === 'volp') { arg = Math.max(0, Math.min(100, (c.vl == null ? 50 : c.vl) + (cmd === 'volp' ? 10 : -10))); cmd = 'vol'; }
+  else if (cmd === 'say') { const v = await askForm({ title: 'Сообщение на экран', f1: { label: 'Текст (до 80 символов)', value: '' } }); if (!v || !v[0].trim()) return; arg = v[0].trim(); }
+  return ccSend(id, cmd, arg);
+}
 function ccRender() {
   $$('#cc-ov .cc-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === CC.tab));
   if (!CC.ok) return; const body = $('#cc-body'), keep = body.scrollTop;
-  body.innerHTML = { overview: ccOverview, settings: ccSettings, analytics: ccAnalytics, logs: ccLogs }[CC.tab](); body.scrollTop = keep;
+  if (CC.tab === 'live' && document.activeElement && document.activeElement.tagName === 'INPUT' && body.contains(document.activeElement)) return; // не мешаем вводу названия
+  body.innerHTML = { overview: ccOverview, live: ccLive, people: ccPeople, settings: ccSettings, analytics: ccAnalytics, logs: ccLogs }[CC.tab](); body.scrollTop = keep;
   $$('#cc-body .cc-num[data-n]').forEach(el => { const n = Number(el.dataset.n); if (el.dataset.n === '' || !isFinite(n)) return; const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); });
 }
 async function ccDo(action, body, okMsg, reload) {
@@ -2765,7 +2846,9 @@ async function ccAct(a, el) {
   if (a === 'ccopen') return ccOpen();
   if (a === 'ccclose') return ccClose();
   if (a === 'cclogin') return ccLogin();
-  if (a === 'cctab') { CC.tab = el.dataset.v; ccRender(); return ccLoad(); }
+  if (a === 'cctab') { CC.tab = el.dataset.v; ccRender(); ccPoll(); return ccLoad(); }
+  if (a === 'ccrem') return ccRemote(el);
+  if (a === 'ccplay') { const q = $('#cc-body input[data-to="' + el.dataset.to + '"]'), v = q && q.value.trim(); if (!v) return toast('Введи название трека'); return ccSend(el.dataset.to, 'playtitle', v); }
   if (a === 'ccrefresh') { CC.busy = false; return ccLoad(); }
   if (a === 'cclf') { CC.lf = el.dataset.v; return ccRender(); }
   if (a === 'cctest') return ccDo('testmsg', {}, 'Тестовое сообщение отправлено в Telegram', true);
